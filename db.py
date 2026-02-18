@@ -4,12 +4,28 @@ import MySQLdb
 import json
 import logging
 import sys
+from email_utils import send_email_with_attachments
 
+CONFIG_FILE_PATH = 'C:/ConfigFE/configDS.json'
+cfg_email = None
+
+def enviar_error(subject, body):
+    send_email_with_attachments(
+        subject=subject,
+        body=body,
+        #recipient=cfg_email['recipient'],
+        recipient="databoardcol@gmail.com",
+        attachments=[],
+        smtp_server=cfg_email['smtp_server'],
+        smtp_user=cfg_email['smtp_user'],
+        smtp_password=cfg_email['smtp_password']
+    )
 
 def connect_to_aws():
+    global cfg_email
     #Lee el archivo configDS.json
-    with open("C:/ConfigFE/configDS.json", "r") as f:
-        cfg = json.load(f)
+    with open(CONFIG_FILE_PATH, "r") as f:
+        cfg_email = json.load(f)
 
     try:
         #Conecta a la base de datos MySQL
@@ -23,10 +39,11 @@ def connect_to_aws():
         logging.info("Conectado a la base de datos MySQL")
     except Exception as e:
         logging.error(f"Error al conectar a la base de datos: {e}")
+        enviar_error("Error al conectar a la base de datos MySQL", str(e))
         sys.exit(1)
     
     #Consulta la base de datos de clientes
-    cur.execute("SELECT * FROM Databoard.Clientes WHERE nit=%s", [cfg["NIT"]])
+    cur.execute("SELECT * FROM Databoard.Clientes WHERE nit=%s", [cfg_email["NIT"]])
     data = cur.fetchone()
 
     #Consulta la base de datos de URL
@@ -46,7 +63,11 @@ def connect_to_aws():
         urlrangos = data_api[1]
         urlApi = data_api[2]
 
-    return con, {
+    return cfg_email, {
+        "server": data[5],
+        "user_sql": data[6],
+        "password_sql": data[7],
+        "DB": data[8],
         "path": data[4],
         "user": data[10],
         "password": data[11],
@@ -54,6 +75,23 @@ def connect_to_aws():
         "urlrangos": urlrangos,
         'Razon_Social': data[1],
         'compania' : data[9],
-        'NIT': data[0], 
-        'agrupar' : data[24]
+        'agrupar': data[24]
     }
+
+def connect_to_erp(cfg):
+    #Conecta a la base de datos SQL Server
+    try:
+        conn_str = (
+            f"Driver={{SQL Server}};"
+            f"Server={cfg['server']};"
+            f"Database={cfg['DB']};"
+            f"UID={cfg['user_sql']};"
+            f"PWD={cfg['password_sql']};"
+        )
+        logging.info("Conectado a la base de datos SQL Server " + cfg['DB'])
+        return pyodbc.connect(conn_str)
+    except Exception as e:
+        logging.error(f"Error al conectar a la base de datos: {e}")
+        enviar_error("Error al conectar a la base de datos ERP", str(e))
+        sys.exit(1)
+

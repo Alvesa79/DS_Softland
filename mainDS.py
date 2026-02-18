@@ -1,16 +1,17 @@
 from logging_conf import configurar_logging
-from db import connect_to_aws
+from db import connect_to_aws, connect_to_erp
 from app import FacturaApp
 
 def main():
     configurar_logging()
-    con, cfg = connect_to_aws()
+    cfg_email, cfg = connect_to_aws()
+    conn = connect_to_erp(cfg)
+    cursor = conn.cursor()
+
     # Crea la app (Lógica)
-    app = FacturaApp(con, cfg)
-    terceros, documentos = app.leer_excel()
-    app.insert_terceros(con, terceros)
-    app.insert_documentos(con, documentos, cfg)
-    app.enviar_dian(con, cfg)
+    app = FacturaApp(conn, cfg, cfg_email)
+    app.insert_new()
+    app.enviar_dian()
 
 if __name__ == "__main__":
     main()

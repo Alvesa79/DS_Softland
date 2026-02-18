@@ -7,7 +7,7 @@ def configurar_logging():
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(message)s",
         handlers=[
-            logging.FileHandler("DS_Excel.log", encoding="utf-8"),
+            logging.FileHandler("DS_SOFTLAND.log", encoding="utf-8"),
             logging.StreamHandler(sys.stdout)
         ]
     )

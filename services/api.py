@@ -14,7 +14,7 @@ class DianApiClient:
         self.password = cfg.get("password")
         self.path = cfg.get("path")
 
-    def obtener_rango(self, prefijo):
+    def obtener_rango(self):
         url = self.urlrangos
         payload = {
             "getRanges": {
@@ -38,12 +38,11 @@ class DianApiClient:
 
         rango, last, type, auto = '', 0, '', ''
         for range_info in ranges:
-            if range_info.get('prefix') == prefijo:
-                rango = range_info.get('rangeKey')
-                last = range_info.get('last', 0)
-                type= range_info.get('type', 0)
-                auto= range_info.get('auto', 0)
-                break  # Terminamos el ciclo si encontramos la coincidencia
+            rango = range_info.get('rangeKey')
+            last = range_info.get('last', 0)
+            type= range_info.get('type', 0)
+            auto= range_info.get('auto', 0)
+            break
         if not rango:
             logging.error("No existen rangos activos")
 

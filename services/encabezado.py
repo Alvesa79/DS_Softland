@@ -28,7 +28,7 @@ def construir_encabezado(df_doc_header, rango, intID, auto, cfg):
             tax_amount += float(r[22])
             pay_amount += float(r[23])
             documents.append(r[43])
-        if df_doc_header[0][46] > 1:
+        if df_doc_header[0][45] > 1:
             note_2 = "Documentos en USD agrupados {0}".format(documents)
         else:
             note_2= "Documentos agrupados {0}".format(documents)
@@ -93,7 +93,7 @@ def construir_encabezado(df_doc_header, rango, intID, auto, cfg):
             }
         })
 
-        if df_doc_header[46] > 1:
+        if df_doc_header[45] > 1:
             encabezado["exchangeRate"] = {
                 "currencyCode":"COP",
                 "currencyRate":"1.00",
